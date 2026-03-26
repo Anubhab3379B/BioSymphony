@@ -1,0 +1,54 @@
+# ── BioSymphony .gitignore ─────────────────────────────────────────────────
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+wheels/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# uv
+uv.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Data (large files — use DVC for versioning)
+data/
+*.h5ad
+*.parquet
+*.npy
+*.h5
+
+# Models (large files — tracked by MLflow / DVC)
+models/
+*.pt
+*.pth
+*.ckpt
+
+# Experiment outputs
+results/
+figs/
+mlruns/
+runs/
+wandb/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Misc
+*.log
+.env

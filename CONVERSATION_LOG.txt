@@ -1,0 +1,247 @@
+================================================================================
+  BIOSYMPHONY — FULL CONVERSATION LOG & KNOWLEDGE SUMMARY
+  Saved: 2026-03-31 | Project: D:\Completed Projects\BioSymphony
+================================================================================
+
+================================================================================
+SECTION 1: WHAT BIOSYMPHONY IS
+================================================================================
+
+BioSymphony v2.0 is a research-level computational biology platform that models
+disease as a DYNAMICAL SYSTEM in molecular phase space.
+
+Core Concept:
+  - STATE    = High-dimensional vector of gene expression, protein abundance, methylation
+  - DYNAMICS = Governed by learned Neural ODEs / SDEs
+  - DISEASE  = A pathological attractor in phase space
+  - THERAPY  = RL-guided intervention to steer the system back to healthy equilibrium
+
+Two-step architecture:
+  Step 1: Phase Predictor  — Classify which disease phase a cell is in
+  Step 2: Antithesis Engine — Discover optimal intervention sequences via PPO RL
+
+Entry points:
+  python main.py prototypes   (lightweight, no GPU)
+  python main.py pipeline     (full Phase Predict → RL → Recovery)
+
+--------------------------------------------------------------------------------
+SECTION 2: MODULE-BY-MODULE BREAKDOWN (src/)
+--------------------------------------------------------------------------------
+
+--- modeling/ (Phase Predictor) ---
+  phase_predictor_lstm.py         Temporal LSTM to classify disease phases from time-series
+  phase_predictor_transformer.py  Transformer doing the same with global attention
+  gene_gnn.py                     GNN encoding static gene regulatory network topology
+  temporal_gnn.py                 GNN that tracks how the gene network evolves over time
+  pathway_aggregator.py           Aggregates gene-level features into biological pathways
+  uncertainty.py                  UQ — outputs confidence bounds, not raw predictions
+
+--- simulator/ (Dynamical System) ---
+  neural_ode.py       Models continuous-time cell-state transitions via Neural ODE
+  sde_simulator.py    Same but with stochastic noise via Neural SDE
+  equilibrium.py      Attractor analysis — maps healthy vs pathological equilibria
+
+--- rl/ (Antithesis Engine) ---
+  biosymphony_env.py  Custom Gymnasium env wrapping the simulator for RL
+  ppo_agent.py        PPO agent discovering optimal intervention sequences
+  reward_shaper.py    Defines reward rules: reward healthy equilibrium, penalize toxic states
+
+--- omics/ (Multi-Modal Fusion) ---
+  multimodal_vae.py   VAE compressing heterogeneous omics data into a unified latent space
+  mofa_integrator.py  MOFA+ finds shared axes of variation across data modalities
+
+--- pipeline/ (Data Engineering) ---
+  geo_downloader.py       Downloads raw GEO datasets automatically
+  acquire_tcga.py         Downloads TCGA cancer genomics datasets
+  preprocess_geo.py       Cleans, normalizes, and quality-controls raw data
+  multimodal_processor.py Fuses multi-modal data into a single aligned tensor
+  global_aligner.py       Aligns features from different studies onto the same feature axes
+  mock_aligner.py         Lightweight mock alignment for testing/prototyping
+  feature_store.py        Caches processed tensors to avoid re-computation
+
+--- biosymphony/ ---
+  schemas.py  Pydantic data contracts enforcing strict shapes/types across all modules
+
+--- analysis/ ---
+  Post-training: plots phase-space trajectories, validation metrics, RL recovery traces
+
+--- tuning/ ---
+  Hyperparameter optimization (e.g., Optuna) for both PyTorch models and PPO agent
+
+--- run_pipeline.py ---
+  Full end-to-end orchestration: Phase Predict → Simulate → RL Recover
+
+--- train_local_gpu.py ---
+  Dedicated local GPU training script for production model training runs
+
+--------------------------------------------------------------------------------
+SECTION 3: DOCUMENTATION LOCATIONS
+--------------------------------------------------------------------------------
+
+docs/research_report.md          Master ~5000-word research document (MAIN DOC)
+docs/overview.md                  Scientific rationale + Waddington landscape theory
+docs/glossary.md                  30+ definitions (biological, ML, tooling)
+docs/dynamic_dataset_report.md   Dynamic dataset integration report
+
+architecture/system_architecture.md   Module map, APIs, infrastructure
+architecture/data_flow.md             End-to-end data flow with ASCII diagrams
+
+modeling/phase_predictor.md       Deep-dive: LSTM / Transformer / GNN design specs
+simulator/cellular_simulator.md   Theory: ODE/SDE cellular dynamics + math
+rl/rl_policy_engine.md            PPO agent design + reward function theory
+omics/multiomics_integration.md   VAE, MOFA+, pathway fusion design specs
+
+experiments/experimental_design.md  Datasets, baselines, metrics, 10 ablation plans
+experiments/ablation_plan.yaml       10 ablation conditions with hypotheses
+pseudocode/module_pseudocode.md      Full pseudocode for all modules
+ethics/safety_ethics.md              Safety, limitations, ethical constraints
+roadmap/extension_roadmap.md         Phases A–F milestones + future directions
+
+--------------------------------------------------------------------------------
+SECTION 4: DATASETS USED IN BIOSYMPHONY
+--------------------------------------------------------------------------------
+
+  GSE93276     (see Datasets/GSE93276/context_summary.txt)
+  GSE263721    (see Datasets/GSE263721/context_summary.txt)
+  GSE264682    (see Datasets/GSE264682/context_summary.txt)
+  GSE87365     (see Datasets/GSE87365/context_summary.txt)
+  TCGA-LUAD    (integrated via acquire_tcga.py + multimodal_processor.py)
+
+--------------------------------------------------------------------------------
+SECTION 5: ARCHITECTURE PORTING — NEURODEGENERATIVE DISEASES PROJECT
+--------------------------------------------------------------------------------
+
+TARGET PROJECT:
+  "Comparative Study and Symptomatic Classification of Neurodegenerative Diseases"
+  by Anubhab Chakraborty (Roll: 19), Projato Chakraborty (Roll: 22), Sucheta Sinha (Roll: 10)
+  Supervised by: Prof. Debabrata Datta
+  Department: Computer Science, St. Xavier's College (Autonomous), Kolkata
+
+  Documentation:
+    D:\Laptop Backup\Desktop\
+      Comparative Study and Symptomatic Classification of Neurodegenerative Diseases
+      final year project documenation updated\
+        [same name].docx
+
+KEY FINDINGS FROM DOCUMENTATION:
+  - Dataset:     OASIS-2 (structural MRI)
+  - Formats:     .nifti/.img/.hdr → standardized .nii.gz
+  - Segmentation: FastSurfer (Ubuntu 22.04, WSL, FreeSurfer)
+  - Atlas:       Desikan-Killiany (cortical parcellation)
+  - Features:    Cortical thickness, hippocampal volume, ventricular size, eTIV
+  - Labels:      CN (Cognitively Normal) vs AD (Alzheimer's Disease)
+  - Feature extraction: aseg.stats, lh.aparc.stats, rh.aparc.stats → Feature Matrix
+  - Baseline ML: SVM, XGBoost, Logistic Regression
+  - Advanced ML: Transformer (patch-based / token-based on Desikan regions), GNN
+  - Explainability: SHAP, LIME (planned)
+  - Metrics: Balanced Accuracy, Macro-F1, ROC-AUC
+
+BIOSYMPHONY → NEURODEGENERATIVE MAPPING:
+  ┌─────────────────────────────────────┬─────────────────────────────────────────────────────┐
+  │ BioSymphony Module                  │ Neurodegenerative Equivalent                        │
+  ├─────────────────────────────────────┼─────────────────────────────────────────────────────┤
+  │ Phase Predictor (LSTM/Transformer/  │ MRI Classification Engine: SVM + XGBoost baselines  │
+  │ GNN on gene expression time-series) │ + Transformer on Desikan-Killiany region tokens     │
+  │                                     │ + SHAP/LIME for per-region clinical explainability   │
+  ├─────────────────────────────────────┼─────────────────────────────────────────────────────┤
+  │ Uncertainty Quantification (UQ)     │ Confidence bounds on ambiguous CN/AD predictions     │
+  ├─────────────────────────────────────┼─────────────────────────────────────────────────────┤
+  │ Neural ODE/SDE Simulator +          │ Atrophy SDE: Simulates hippocampal volume + cortical │
+  │ Attractor Analysis                  │ thickness degradation over 5–20 years, projecting    │
+  │                                     │ trajectories toward the "AD Pathological Attractor"  │
+  ├─────────────────────────────────────┼─────────────────────────────────────────────────────┤
+  │ Gymnasium Environment + PPO Agent   │ BrainEnv: RL environment where actions are simulated │
+  │                                     │ therapeutic interventions (amyloid suppression, tau   │
+  │                                     │ propagation modifiers, neuroprotection)              │
+  ├─────────────────────────────────────┼─────────────────────────────────────────────────────┤
+  │ Reward Shaper                       │ Reward = maintaining eTIV + hippocampal volume near  │
+  │                                     │ CN baseline; Penalty = ventricular enlargement or    │
+  │                                     │ toxic intervention combinations                      │
+  ├─────────────────────────────────────┼─────────────────────────────────────────────────────┤
+  │ GEO/TCGA Downloader + Preprocessor  │ OASIS-2 Processor: Parse .nii.gz, run FastSurfer,   │
+  │                                     │ extract aseg.stats + aparc.stats into feature matrix │
+  └─────────────────────────────────────┴─────────────────────────────────────────────────────┘
+
+--------------------------------------------------------------------------------
+SECTION 6: MASTER IMPLEMENTATION PROMPT (FULL TEXT)
+           — COPY INTO A NEW ANTIGRAVITY WINDOW FOR THE NEURO PROJECT —
+--------------------------------------------------------------------------------
+
+🧠 OASI-SYMPHONY: Neurodegenerative Architecture Master Prompt
+
+Target Agent: You are Antigravity. Your objective is to build out the
+computational framework for the "Comparative Study and Symptomatic
+Classification of Neurodegenerative Diseases" final-year project.
+
+Core Directive: You will reconstruct the biological dynamical systems
+architecture (the "BioSymphony" paradigm) precisely mapped to this project's
+modalities: Structural MRI, the OASIS-2 dataset, FastSurfer segmentation, and
+the Desikan-Killiany atlas. You must create a highly modular, transparent, and
+interpretable framework. Do not hallucinate data structures; adhere strictly to
+the aseg.stats and lh/rh.aparc.stats Feature Matrix schemas.
+
+--- Phase 1: The MRI Feature & Classification Engine (The Predictor) -----------
+
+Goal: Ingest structural brain parcellation metrics and classify the disease
+state (Cognitively Normal [CN] vs. Alzheimer's Disease [AD]).
+
+1. Data Ingestion (src/pipeline/oasis_processor.py):
+   - Parse extracted FastSurfer ROI metrics (aseg.stats, lh.aparc.stats,
+     rh.aparc.stats).
+   - Standardize and normalize features: Cortical Thickness, Hippocampal Volume,
+     Ventricular Enlargement, and eTIV into a cohesive PyTorch Feature Matrix.
+
+2. The Models (src/modeling/):
+   - Implement SVM and XGBoost baselines (from the project documentation).
+   - Implement a Transformer-based Architecture (mri_transformer.py): treat
+     Desikan-Killiany regions as embedded tokens for global anatomical
+     relationship capture, classifying CN vs AD.
+
+3. Explainable AI (src/analysis/explainability.py):
+   - Integrate SHAP and LIME directly into prediction so clinicians can see
+     exactly which parcellations (e.g., left hippocampus, right entorhinal
+     cortex) drove the model's AD prediction.
+
+--- Phase 2: Neural SDE Atrophy Simulation (Dynamical System) ------------------
+
+Goal: Model the progression of brain atrophy over time as a dynamical system
+moving toward a "disease attractor."
+
+- State Vector (x_t): Tensor of Desikan-Killiany region thicknesses/volumes at age t.
+- Atrophy Simulator (src/simulator/atrophy_sde.py):
+    Build a Neural SDE using torchsde. Given a baseline MRI scan (CN), simulate
+    the continuous-time trajectory of structural degradation over 5, 10, 20 years.
+- Attractor Analysis: Define the Healthy Attractor (stable eTIV/hippocampal volume)
+  and the Pathological Attractor (severe atrophy characteristic of late-stage AD).
+
+--- Phase 3: PPO Therapeutic Intervenor (RL Engine) ----------------------------
+
+Goal: Use Reinforcement Learning to discover optimal theoretical interventions
+that stabilize cortical thickness and delay the trajectory toward the AD attractor.
+
+- Environment (src/rl/brain_env.py): Custom Gymnasium environment wrapping the
+  Atrophy Simulator.
+- Actions: Simulated therapeutic effects (amyloid accumulation slowing, tau
+  propagation modification, neuroprotective multipliers to Hippocampus).
+- Agent (src/rl/ppo_therapist.py & reward_shaper.py):
+    PPO agent (Stable-Baselines3) optimizing intervention sequences.
+    Reward Function:
+      + Heavy positive reward for maintaining structural state near CN baseline.
+      - Penalty for structural deviation (ventricular enlargement).
+      - Penalty for maximum intervention toxicity.
+
+--- Executive Setup Instructions ------------------------------------------------
+
+1. Initialize workspace:
+   mkdir -p src/pipeline src/modeling src/simulator src/rl src/analysis
+
+2. Write pyproject.toml with dependencies:
+   nibabel, pandas, scikit-learn, xgboost, shap, lime, torch, torchsde,
+   stable-baselines3
+
+3. Start with oasis_processor.py and mri_transformer.py.
+4. Output a task.md with your generated action plan before writing code.
+
+================================================================================
+END OF LOG
+================================================================================

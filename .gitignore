@@ -52,3 +52,11 @@ desktop.ini
 # Misc
 *.log
 .env
+
+# Raw external datasets & large media
+Datasets/
+*.mp4
+*.tar
+*.fastq
+*.fastq.gz
+*.txt.gz

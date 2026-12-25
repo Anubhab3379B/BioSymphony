@@ -1,0 +1,63 @@
+# Genomics Data Pipeline Configuration
+# BioSymphony v2.0.0-alpha
+# Used by pipeline/Snakefile (Snakemake)
+
+# ── Data Sources ──────────────────────────────────────────────────────────
+sources:
+  geo:
+    accessions:
+      - GSE48684      # DNA methylation dynamics, colon cancer
+      - GSE75688      # Breast cancer scRNA-seq
+      - GSE131907     # Lung cancer scRNA-seq
+  tcga:
+    projects:
+      - TCGA-BRCA     # Breast cancer
+      - TCGA-LUAD     # Lung adenocarcinoma
+      - TCGA-COAD     # Colon adenocarcinoma
+      - TCGA-GBM      # Glioblastoma
+    data_type: "Gene Expression Quantification"
+    workflow: "STAR - Counts"
+
+# ── Compute Resources ─────────────────────────────────────────────────────
+threads: 8
+memory_mb: 32000
+
+# ── Reference Genomes ─────────────────────────────────────────────────────
+genome:
+  species: "homo_sapiens"
+  assembly: "GRCh38"
+  star_genome: "ref/star_genome_GRCh38"
+  salmon_index: "ref/salmon_index_GRCh38"
+  gtf: "ref/Homo_sapiens.GRCh38.109.gtf"
+
+# ── Quality Control Thresholds ────────────────────────────────────────────
+qc:
+  min_phred_quality: 28
+  max_adapter_content_pct: 1.0
+  min_alignment_rate: 0.70
+  min_genes_detected: 10000
+  min_inter_sample_pearson: 0.85
+  max_pvca: 0.10
+
+# ── Normalization ─────────────────────────────────────────────────────────
+normalization:
+  within_study: "DESeq2_VST"
+  cross_study: "quantile_then_combat_seq"
+  small_sample_fallback: "TMM"     # use when n_samples < 10
+  microarray: "RMA"
+
+# ── Output Paths ──────────────────────────────────────────────────────────
+output:
+  raw_dir: "data/raw"
+  trimmed_dir: "data/trimmed"
+  aligned_dir: "results/aligned"
+  quant_dir: "results/quant"
+  qc_dir: "results/qc"
+  feature_store: "results/feature_store"
+  anndata_path: "results/feature_store/biosymphony_dataset.h5ad"
+
+# ── Feature Store ─────────────────────────────────────────────────────────
+feature_store:
+  format: "h5ad"                   # AnnData for scanpy compatibility
+  parquet_backup: true
+  pipeline_version: "2.0.0"

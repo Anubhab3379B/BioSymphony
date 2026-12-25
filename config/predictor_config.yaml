@@ -1,0 +1,59 @@
+# Phase Predictor Training Configuration
+# BioSymphony v2.0.0-alpha
+
+model:
+  architecture: "transformer"   # options: "transformer" | "lstm"
+  input_dim: 128
+  # ── Transformer-specific ──────────────────────────────────────────────
+  d_model: 256
+  nhead: 8
+  num_encoder_layers: 4
+  dim_feedforward: 512
+  # ── LSTM-specific ─────────────────────────────────────────────────────
+  hidden_dim: 256
+  num_layers: 3
+  # ── Shared ─────────────────────────────────────────────────────────────
+  output_dim: 128
+  dropout: 0.1
+
+gnn:
+  enabled: true
+  node_feat_dim: 1
+  hidden_dim: 64
+  output_dim: 128
+  num_layers: 3
+  heads: 4
+  edge_confidence_threshold: 0.7   # STRING DB confidence cutoff
+
+pathway:
+  enabled: true
+  database: "MSigDB_Hallmarks"     # or "Reactome"
+  n_pathways: 50
+  pathway_dim: 32
+
+training:
+  loss: "mse"                      # MSE on latent state prediction
+  optimizer: "adamw"
+  learning_rate: 1.0e-4
+  weight_decay: 0.01
+  scheduler: "cosine_warmup"
+  warmup_steps: 500
+  max_epochs: 200
+  patience: 20                     # early stopping patience
+  gradient_clip: 1.0
+  seed: 42
+  batch_size: 64
+  num_workers: 4
+  pin_memory: true
+
+data:
+  context_window: 8                # number of past time points as input
+  prediction_horizon: 1            # predict 1 step ahead
+  train_val_test_split: [0.7, 0.15, 0.15]
+  normalize_latent: true
+
+logging:
+  mlflow_experiment: "biosymphony_predictor"
+  log_attention_maps: true
+  checkpoint_dir: "models/checkpoints/predictor"
+  best_model_dir: "models/best/predictor"

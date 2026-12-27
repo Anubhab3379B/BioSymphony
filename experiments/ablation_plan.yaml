@@ -1,0 +1,57 @@
+# BioSymphony Ablation Study Plan
+# Reference: experiments/experimental_design.md — Section 5
+#
+# Each ablation removes one component and measures its impact on the target metric.
+# All ablations use identical data splits and preprocessing.
+
+ablations:
+
+  - name: "No_GNN"
+    description: "Remove gene interaction GATv2 GNN; replace with a plain MLP for gene features"
+    target_metric: "phase_predictor_mse"
+    hypothesis: "GNN adds predictive signal beyond per-gene features alone"
+
+  - name: "No_Attention"
+    description: "Replace multi-head temporal attention in LSTM with last-hidden-state only"
+    target_metric: "phase_predictor_mse"
+    hypothesis: "Temporal attention identifies critical inflection time-points"
+
+  - name: "Single_Omics_Transcriptomics"
+    description: "Use only RNA-seq; disable proteomics and methylation encoders in VAE"
+    target_metric: "downstream_auroc"
+    hypothesis: "Multi-omics integration improves latent space quality over single-modality"
+
+  - name: "No_Pathway_Aggregation"
+    description: "Remove PathwayAggregator layer; use raw gene embeddings from GNN directly"
+    target_metric: "phase_predictor_mse"
+    hypothesis: "Pathway-level grouping reduces noise and improves generalisation"
+
+  - name: "ODE_Only_No_SDE"
+    description: "Replace SDE simulator with deterministic ODE (noise_scale=0)"
+    target_metric: "simulator_mmd"
+    hypothesis: "SDE noise is necessary to capture stochastic gene expression dynamics"
+
+  - name: "No_Reward_Sparsity"
+    description: "Remove intervention sparsity term (w_sparsity=0) from reward function"
+    target_metric: "rl_action_l1_norm"
+    hypothesis: "Sparsity penalty prevents interventions that are biologically implausible in scale"
+
+  - name: "No_Reward_Smoothness"
+    description: "Remove smoothness penalty (w_smoothness=0) from reward function"
+    target_metric: "rl_trajectory_smoothness"
+    hypothesis: "Smoothness penalty encourages biologically plausible gradual state transitions"
+
+  - name: "Transformer_vs_LSTM"
+    description: "Direct ablation: Transformer predictor vs. LSTM predictor on identical data"
+    target_metric: "phase_predictor_mse"
+    hypothesis: "Transformer with time-delta PE outperforms LSTM for irregularly-sampled data"
+
+  - name: "LSTM_without_time_delta"
+    description: "Transformer with standard index positional encoding vs. time-delta PE"
+    target_metric: "phase_predictor_mse"
+    hypothesis: "Time-delta PE improves accuracy for GEO datasets with irregular sampling intervals"
+
+  - name: "No_Beta_VAE"
+    description: "Train MultiModalVAE with beta=1 vs. beta=4 (disentanglement)"
+    target_metric: "downstream_auroc"
+    hypothesis: "Higher beta encourages more structured latent space for downstream tasks"
